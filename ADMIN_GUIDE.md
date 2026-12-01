@@ -39,6 +39,11 @@ gerektirmeden nasıl güncelleyeceğinizi anlatır.
    - **Detaylı Açıklama** — proje sayfasında görünen uzun metin
    - **Kapak Görseli** — aşağıdaki "Görsel Yükleme" bölümüne bakın
    - **Proje Galerisi** — proje detay sayfasındaki fotoğraflar
+   - **Proje Sitesi Bağlantısı** *(isteğe bağlı)* — projenin ayrı bir tanıtım
+     sitesi varsa adresini yazın (https:// ile). Doluysa proje sayfasının
+     üstünde bu siteye giden bir düğme çıkar; silerseniz düğme kaybolur.
+   - **Proje Sitesi Düğme Yazısı** *(isteğe bağlı)* — düğmede ne yazacağı.
+     Boş bırakılırsa "Proje sitesine girmek için tıklayın" yazar.
 4. **Ana Sayfada Öne Çıkar** kutucuğunu işaretlerseniz proje ana sayfada da
    gösterilir.
 5. Sağ üstteki **Kaydet** (veya **Publish**) butonuna tıklayın.

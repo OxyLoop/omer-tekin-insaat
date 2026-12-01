@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import ProjectGallery from "@/components/projects/ProjectGallery";
 import Reveal from "@/components/motion/Reveal";
+import Button from "@/components/ui/Button";
 import { getProjectBySlug, getProjectSlugs } from "@/lib/sanity/content";
 import { statusLabels } from "@/lib/project-status";
 import { pageOpenGraph } from "@/lib/seo";
@@ -89,6 +90,17 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-on-ink sm:text-5xl lg:text-6xl">
             {project.name}
           </h1>
+          {project.projectSite && (
+            <Button
+              href={project.projectSite.url}
+              external
+              tone="ink"
+              showArrow
+              className="mt-8"
+            >
+              {project.projectSite.label}
+            </Button>
+          )}
         </div>
       </section>
 

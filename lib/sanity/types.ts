@@ -124,6 +124,8 @@ export interface SanityProject {
   description?: string;
   coverImage?: SanityGalleryImage;
   gallery?: SanityGalleryImage[];
+  projectSiteUrl?: string;
+  projectSiteLabel?: string;
   featured?: boolean;
   seo?: SanitySeo;
 }

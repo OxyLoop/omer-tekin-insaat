@@ -109,6 +109,8 @@ const projectProjection = /* groq */ `{
   description,
   coverImage ${galleryImageFragment},
   gallery[] ${galleryImageFragment},
+  projectSiteUrl,
+  projectSiteLabel,
   featured,
   seo ${seoFragment}
 }`;

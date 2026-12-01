@@ -97,6 +97,24 @@ export default defineType({
       options: { layout: "grid" },
     }),
     defineField({
+      name: "projectSiteUrl",
+      title: "Proje Sitesi Bağlantısı",
+      type: "url",
+      description:
+        "Projenin ayrı bir tanıtım sitesi varsa adresini yazın (örn: https://omer-tekin-site.vercel.app). Doluysa proje sayfasında bu siteye giden bir düğme gösterilir; boş bırakılırsa düğme görünmez. (opsiyonel)",
+      validation: (Rule) =>
+        Rule.uri({ scheme: ["http", "https"] }).error("Geçerli bir web adresi girin (https:// ile başlamalı)."),
+    }),
+    defineField({
+      name: "projectSiteLabel",
+      title: "Proje Sitesi Düğme Yazısı",
+      type: "string",
+      description: "Düğmede görünecek yazı. Boş bırakılırsa \"Proje sitesine girmek için tıklayın\" yazar. (opsiyonel)",
+      placeholder: "Proje sitesine girmek için tıklayın",
+      hidden: ({ parent }) => !parent?.projectSiteUrl,
+      validation: (Rule) => Rule.max(60).warning("Düğme yazısı kısa olmalı (en fazla 60 karakter)."),
+    }),
+    defineField({
       name: "featured",
       title: "Ana Sayfada Öne Çıkar",
       type: "boolean",

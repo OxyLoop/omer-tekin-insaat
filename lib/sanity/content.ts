@@ -378,9 +378,19 @@ function normalizeProject(project: SanityProject): Project {
     ),
     area: project.area,
     client: project.client,
+    projectSite: normalizeProjectSite(project.projectSiteUrl, project.projectSiteLabel),
     featured: project.featured,
     seo: normalizeSeo(project.seo),
   };
+}
+
+const DEFAULT_PROJECT_SITE_LABEL = "Proje sitesine girmek için tıklayın";
+
+/** Yalnızca http(s) adresi kabul edilir; yazı boşsa varsayılan kullanılır. */
+function normalizeProjectSite(url?: string, label?: string): Project["projectSite"] {
+  const href = url?.trim();
+  if (!href || !/^https?:\/\//i.test(href)) return undefined;
+  return { url: href, label: label?.trim() || DEFAULT_PROJECT_SITE_LABEL };
 }
 
 // Not: Projeler için yedek (fallback) içerik YOKTUR — Sanity, proje verisi

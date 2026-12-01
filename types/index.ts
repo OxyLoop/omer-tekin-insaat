@@ -29,6 +29,8 @@ export interface Project {
   images: ProjectImage[];
   area?: string;
   client?: string;
+  /** Projenin ayrı tanıtım sitesi (panelden girilir). Varsa detay sayfasında düğme gösterilir. */
+  projectSite?: { url: string; label: string };
   featured?: boolean;
   seo?: PageSeo;
 }
