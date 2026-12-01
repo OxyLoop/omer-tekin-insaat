@@ -17,10 +17,11 @@ interface NavbarProps {
   contact: ContactInfo;
   logoUrl?: string;
   companyShortName?: string;
+  showGallery?: boolean;
 }
 
-export default function Navbar({ nav, contact, logoUrl, companyShortName = "ÖMER TEKİN" }: NavbarProps) {
-  const navLinks = buildNavLinks(nav);
+export default function Navbar({ nav, contact, logoUrl, companyShortName = "ÖMER TEKİN", showGallery = false }: NavbarProps) {
+  const navLinks = buildNavLinks(nav, { showGallery });
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -60,6 +61,7 @@ export default function Navbar({ nav, contact, logoUrl, companyShortName = "ÖME
   return (
     <>
       <header
+        data-site-chrome=""
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-all duration-300",
           solid
@@ -77,7 +79,7 @@ export default function Navbar({ nav, contact, logoUrl, companyShortName = "ÖME
           className="container-site flex h-20 items-center justify-between md:h-24"
           aria-label="Ana navigasyon"
         >
-          <Link href="/" className="relative z-10 flex items-center gap-3" aria-label="Ömer Tekin Mühendislik ve İnşaat - Ana Sayfa">
+          <Link href="/" className="relative z-10 flex shrink-0 items-center gap-3" aria-label="Ömer Tekin Mühendislik ve İnşaat - Ana Sayfa">
             <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#1a1b1e] p-1.5 sm:h-11 sm:w-11">
               <Image
                 src={logoUrl || getAssetPath("/logo.png")}
@@ -108,7 +110,7 @@ export default function Navbar({ nav, contact, logoUrl, companyShortName = "ÖME
                     href={link.href}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "group relative px-4 py-2 text-sm font-medium tracking-wide transition-colors",
+                      "group relative px-3 py-2 text-sm font-medium tracking-wide whitespace-nowrap transition-colors xl:px-4",
                       useFixedLightText
                         ? isActive
                           ? "text-on-ink"
@@ -121,7 +123,7 @@ export default function Navbar({ nav, contact, logoUrl, companyShortName = "ÖME
                     {link.label}
                     <span
                       className={cn(
-                        "absolute inset-x-4 -bottom-0.5 h-px origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100",
+                        "absolute inset-x-3 -bottom-0.5 h-px xl:inset-x-4 origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100",
                         useFixedLightText ? "bg-on-ink" : "bg-offwhite",
                         isActive && "scale-x-100",
                       )}
@@ -145,7 +147,7 @@ export default function Navbar({ nav, contact, logoUrl, companyShortName = "ÖME
             <Link
               href="/iletisim"
               className={cn(
-                "hidden border px-5 py-2.5 text-sm font-medium tracking-wide transition-colors duration-300 lg:inline-flex",
+                "hidden border px-5 py-2.5 text-sm font-medium tracking-wide whitespace-nowrap transition-colors duration-300 lg:inline-flex",
                 useFixedLightText
                   ? "border-ink-line-strong text-on-ink hover:border-on-ink"
                   : "border-line-strong text-offwhite hover:border-offwhite",

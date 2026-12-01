@@ -38,6 +38,7 @@ export interface SanitySiteSettings {
   navAboutLabel?: string;
   navServicesLabel?: string;
   navProjectsLabel?: string;
+  navGalleryLabel?: string;
   navContactLabel?: string;
   navContactCta?: string;
   phoneDisplay?: string;

@@ -6,7 +6,8 @@ import Footer from "@/components/layout/Footer";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import StructuredData from "@/components/seo/StructuredData";
 import ThemeScript from "@/components/theme/ThemeScript";
-import { getServices } from "@/lib/sanity/content";
+import AdminPathScript from "@/components/admin/AdminPathScript";
+import { getGallery, getServices } from "@/lib/sanity/content";
 import { getSiteSettings } from "@/lib/sanity/content";
 import { siteUrl, basePath, getAssetPath } from "@/lib/paths";
 
@@ -46,21 +47,24 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [settings, services] = await Promise.all([getSiteSettings(), getServices()]);
+  const [settings, services, gallery] = await Promise.all([getSiteSettings(), getServices(), getGallery()]);
+  const showGallery = gallery.photos.length > 0;
 
   return (
     <html lang="tr" className={`${manrope.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col bg-charcoal text-offwhite">
         <ThemeScript />
+        <AdminPathScript />
         <StructuredData settings={settings} />
         <Navbar
           nav={settings.nav}
           contact={settings.contact}
           logoUrl={settings.company.logoUrl}
           companyShortName={settings.company.shortName}
+          showGallery={showGallery}
         />
         <main className="flex-1">{children}</main>
-        <Footer settings={settings} services={services} />
+        <Footer settings={settings} services={services} showGallery={showGallery} />
         <WhatsAppButton whatsapp={settings.contact.whatsapp} />
       </body>
     </html>

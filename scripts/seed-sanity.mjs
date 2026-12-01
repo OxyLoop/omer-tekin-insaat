@@ -8,20 +8,29 @@
  * Villa ve diğer tüm mevcut içerik doğrudan yönetim panelinde düzenlenebilir
  * hale gelir.
  *
- * Kullanım (yalnızca yerel makinede, bir kez çalıştırılır):
- *   node scripts/seed-sanity.mjs
+ * ⚠ CANLI SİTE MÜŞTERİ TARAFINDAN YÖNETİLİYOR. Bu script yalnızca BOŞ bir
+ * dataset'i ilk kez doldurmak içindir; mevcut içeriğin üzerine yazmaz.
  *
- * Gereksinim: .env.local içinde NEXT_PUBLIC_SANITY_PROJECT_ID,
- * NEXT_PUBLIC_SANITY_DATASET ve YAZMA yetkisi olan SANITY_API_WRITE_TOKEN.
- * Bu token'ı yalnızca bu script kullanır, siteye asla dahil edilmez.
+ * Kullanım (yalnızca yerel makinede):
+ *   node scripts/seed-sanity.mjs --dataset development            # önce ne yazılacağını gösterir (dry-run)
+ *   node scripts/seed-sanity.mjs --dataset development --write    # gerçekten yazar
  *
- * Script idempotenttir: singleton belgeler (siteSettings/homePage/aboutPage)
- * ve sabit ID'li proje/hizmet belgeleri "createOrReplace" ile yazılır, bu
- * yüzden birden fazla kez çalıştırmak güvenlidir (görseller tekrar
- * yüklenmez, zaten var olan asset referansları yeniden kullanılır).
+ * Gereksinim: .env.local (veya .env) içinde NEXT_PUBLIC_SANITY_PROJECT_ID ve
+ * YAZMA yetkisi olan SANITY_API_WRITE_TOKEN. Token yalnızca bu script
+ * tarafından kullanılır, siteye asla dahil edilmez, commit edilmez.
+ *
+ * Güvenlik kontrolleri:
+ *  - Dataset AÇIKÇA verilmelidir (--dataset veya SEED_DATASET); varsayılan YOK.
+ *  - "production" dataset'i reddedilir. Bilinçli bir ilk kurulum için hem
+ *    --allow-production bayrağı hem de SEED_CONFIRM_PRODUCTION=<projectId>/production
+ *    ortam değişkeni gerekir.
+ *  - --write verilmezse hiçbir şey yazılmaz (dry-run).
+ *  - Hedef dataset'te bu script'in yazacağı türlerden herhangi bir belge
+ *    zaten varsa script durur; --overwrite verilmedikçe belgeler
+ *    "createIfNotExists" ile yazılır (mevcut belge asla değiştirilmez).
  */
 
-import "dotenv/config";
+import dotenv from "dotenv";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,23 +40,65 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
 
+// Next.js ile aynı öncelik: .env.local, sonra .env (önceden yalnızca .env okunuyordu).
+dotenv.config({ path: [path.join(ROOT, ".env.local"), path.join(ROOT, ".env")], quiet: true });
+
+const args = process.argv.slice(2);
+const argValue = (name) => {
+  const index = args.indexOf(name);
+  return index >= 0 ? args[index + 1] : undefined;
+};
+const WRITE = args.includes("--write");
+const OVERWRITE = args.includes("--overwrite");
+const ALLOW_PRODUCTION = args.includes("--allow-production");
+
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
-const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+// Varsayılan dataset YOK: NEXT_PUBLIC_SANITY_DATASET'e (ve "production"a) bilerek düşülmez.
+const dataset = argValue("--dataset") || process.env.SEED_DATASET;
 const token = process.env.SANITY_API_WRITE_TOKEN;
 
-if (!projectId || !token) {
-  console.error("HATA: NEXT_PUBLIC_SANITY_PROJECT_ID ve SANITY_API_WRITE_TOKEN .env.local içinde tanımlı olmalı.");
-  console.error("Ayrıntılar için README.md > 'Yönetim Paneli Kurulumu' bölümüne bakın.");
+function fail(message) {
+  console.error(`HATA: ${message}`);
   process.exit(1);
 }
 
+if (!dataset) {
+  fail('Hedef dataset açıkça belirtilmeli: --dataset <ad> (örn. --dataset development). Varsayılan dataset yoktur.');
+}
+if (dataset === "production") {
+  const confirmed = process.env.SEED_CONFIRM_PRODUCTION === `${projectId}/production`;
+  if (!ALLOW_PRODUCTION || !confirmed) {
+    fail(
+      'production dataset\'i korumalıdır (canlı müşteri içeriği). Bilinçli bir ilk kurulum için hem --allow-production ' +
+        `hem de SEED_CONFIRM_PRODUCTION=${projectId ?? "<projectId>"}/production gerekir.`,
+    );
+  }
+}
+if (OVERWRITE && dataset === "production") {
+  fail("--overwrite production dataset'inde hiçbir koşulda kullanılamaz.");
+}
+if (WRITE && (!projectId || !token)) {
+  fail("NEXT_PUBLIC_SANITY_PROJECT_ID ve SANITY_API_WRITE_TOKEN .env.local içinde tanımlı olmalı.");
+}
+
 const client = createClient({
-  projectId,
+  projectId: projectId || "dry-run",
   dataset,
   apiVersion: "2025-01-01",
   token,
   useCdn: false,
 });
+
+const SEEDED_TYPES = ["siteSettings", "homePage", "aboutPage", "service", "project"];
+const planned = [];
+
+/** Belgeyi yazar. Varsayılan: createIfNotExists (mevcut belgeye ASLA dokunmaz). */
+async function writeDocument(doc) {
+  planned.push(`${doc._type}: ${doc._id}`);
+  if (!WRITE) return;
+  if (OVERWRITE) await client.createOrReplace(doc);
+  else await client.createIfNotExists(doc);
+}
 
 const assetCache = new Map();
 
@@ -61,6 +112,11 @@ async function uploadImage(publicRelativePath) {
   }
 
   console.log(`  ↑ Yükleniyor: public/${publicRelativePath}`);
+  if (!WRITE) {
+    const ref = { _type: "image", asset: { _type: "reference", _ref: `dry-run-${path.basename(publicRelativePath)}` } };
+    assetCache.set(publicRelativePath, ref);
+    return ref;
+  }
   const asset = await client.assets.upload("image", fs.createReadStream(filePath), {
     filename: path.basename(publicRelativePath),
   });
@@ -79,7 +135,7 @@ async function seedSiteSettings() {
   console.log("\n📇 Site Ayarları...");
   const logo = await uploadImage("logo.png");
 
-  await client.createOrReplace({
+  await writeDocument({
     _id: "siteSettings",
     _type: "siteSettings",
     companyName: "Ömer Tekin Mühendislik ve İnşaat",
@@ -131,7 +187,7 @@ async function seedHomePage() {
     "Gün batımında inşaat sahasında vinç, iskelet halindeki bina ve mühendislik çizimleri",
   );
 
-  await client.createOrReplace({
+  await writeDocument({
     _id: "homePage",
     _type: "homePage",
     heroEyebrow: "Ömer Tekin Mühendislik & İnşaat",
@@ -177,7 +233,7 @@ async function seedAboutPage() {
     "Ömer Tekin Mühendislik ve İnşaat logolu baret, inşaat sahasında proje çizimleriyle birlikte",
   );
 
-  await client.createOrReplace({
+  await writeDocument({
     _id: "aboutPage",
     _type: "aboutPage",
     heroTitle: "Hakkımızda",
@@ -225,7 +281,7 @@ async function seedServices() {
   console.log("\n🛠️  Hizmetler...");
   for (let i = 0; i < servicesData.length; i++) {
     const service = servicesData[i];
-    await client.createOrReplace({
+    await writeDocument({
       _id: `service-${service.id}`,
       _type: "service",
       title: service.title,
@@ -356,7 +412,7 @@ async function seedProjects() {
       if (image) gallery.push(image);
     }
 
-    await client.createOrReplace({
+    await writeDocument({
       _id: `project-${project.id}`,
       _type: "project",
       name: project.name,
@@ -380,13 +436,29 @@ async function seedProjects() {
 }
 
 async function main() {
-  console.log(`Sanity projesine bağlanılıyor: ${projectId} / ${dataset}`);
+  console.log(`Hedef: ${projectId ?? "(proje kimliği yok)"} / ${dataset} — ${WRITE ? (OVERWRITE ? "YAZ (üzerine yaz)" : "YAZ (yalnızca eksikleri)") : "DRY-RUN (hiçbir şey yazılmaz)"}`);
+
+  if (WRITE) {
+    // Dolu bir dataset'te çalışmayı reddet: müşteri içeriği yanlışlıkla değişmesin.
+    const existing = await client.fetch(`count(*[_type in $types && !(_id in path("drafts.**"))])`, { types: SEEDED_TYPES });
+    if (existing > 0 && !OVERWRITE) {
+      fail(`"${dataset}" dataset'inde zaten ${existing} içerik belgesi var. Seed yalnızca boş dataset içindir; hiçbir şey yazılmadı.`);
+    }
+  }
+
   await seedSiteSettings();
   await seedHomePage();
   await seedAboutPage();
   await seedServices();
   await seedProjects();
-  console.log("\n✅ Tüm mevcut içerik Sanity'ye aktarıldı. Artık /admin üzerinden düzenleyebilirsiniz.");
+
+  if (!WRITE) {
+    console.log(`\nDRY-RUN: ${planned.length} belge yazılacaktı:`);
+    planned.forEach((line) => console.log(`  • ${line}`));
+    console.log("\nGerçekten yazmak için --write ekleyin (yalnızca boş, production olmayan bir dataset'te).");
+    return;
+  }
+  console.log("\n✅ İçerik aktarıldı. Artık /admin üzerinden düzenleyebilirsiniz.");
 }
 
 main().catch((error) => {

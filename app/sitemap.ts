@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getProjectSlugs } from "@/lib/sanity/content";
+import { getGallery, getProjectSlugs } from "@/lib/sanity/content";
 import { siteUrl, basePath } from "@/lib/paths";
 
 export const dynamic = "force-static";
@@ -15,6 +15,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
     }),
   );
+
+  // "Bizden Kareler" yalnızca görünür fotoğraf varken listelenir — menüdeki
+  // bağlantı da aynı koşulla gösterilir (bkz. app/layout.tsx).
+  const gallery = await getGallery();
+  if (gallery.photos.length > 0) {
+    staticRoutes.push({ url: `${base}/galeri/`, lastModified: new Date() });
+  }
 
   const slugs = await getProjectSlugs();
   const projectRoutes = slugs.map((slug) => ({

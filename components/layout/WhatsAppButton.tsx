@@ -23,6 +23,7 @@ export default function WhatsAppButton({ whatsapp }: WhatsAppButtonProps) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp üzerinden iletişime geçin"
+      data-site-chrome=""
       className="group fixed right-5 bottom-5 z-40 flex items-center gap-2 rounded-full bg-[#25D366] py-3.5 pr-3.5 pl-3.5 text-ink shadow-lg shadow-black/30 transition-all duration-300 hover:pr-5 sm:right-8 sm:bottom-8"
     >
       <MessageCircle className="h-5 w-5" aria-hidden="true" fill="currentColor" />

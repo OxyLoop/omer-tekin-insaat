@@ -87,6 +87,14 @@ export default defineType({
       group: "navigation",
     }),
     defineField({
+      name: "navGalleryLabel",
+      title: "Bizden Kareler",
+      type: "string",
+      description: "Galeri sayfasının menüdeki adı. Galeride görünür fotoğraf yoksa bu bağlantı menüde otomatik olarak gizlenir.",
+      initialValue: "Bizden Kareler",
+      group: "navigation",
+    }),
+    defineField({
       name: "navContactLabel",
       title: "İletişim",
       type: "string",

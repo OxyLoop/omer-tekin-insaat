@@ -16,6 +16,8 @@ permissions:
   pages: write
   id-token: write
 
+# Aynı anda tek deploy; çalışan deploy iptal edilmez, araya giren bekleyen
+# çalıştırmalar en sonuncusuyla değiştirilir (GitHub Pages önerisi).
 concurrency:
   group: "pages"
   cancel-in-progress: false
@@ -27,14 +29,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # sanity@6 "node >=22.12" ister; Node 20'nin desteği Nisan 2026'da bitti.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      # --- Kalite kapıları: herhangi biri başarısız olursa build ve deploy yapılmaz ---
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm test
 
       - name: Build static site
         env:
@@ -43,10 +58,23 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: ""
           NEXT_PUBLIC_FORMSPREE_ENDPOINT: ${{ secrets.NEXT_PUBLIC_FORMSPREE_ENDPOINT }}
           NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_SANITY_PROJECT_ID }}
-          NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET || 'production' }}
+          # Canlı site YALNIZCA production dataset'inden derlenir (development
+          # dataset'i yerel test içindir).
+          NEXT_PUBLIC_SANITY_DATASET: production
           NEXT_PUBLIC_SANITY_API_VERSION: "2025-01-01"
           SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
+          # Yerel test verisi (lib/gallery/fixtures.ts) CI'da zaten yok sayılır;
+          # açıkça boş bırakılır.
+          GALLERY_FIXTURE: ""
         run: npm run build
+
+      # Son güvence: test/development verisi canlı çıktıya girmemeli.
+      - name: Verify export contains no test data
+        run: |
+          if grep -rlE "fixture-photo|fixture-cat|itest-|cdn\.sanity\.io/images/[a-z0-9]+/development/" out/; then
+            echo "::error::Build çıktısında test/development verisi bulundu; deploy durduruldu."
+            exit 1
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
