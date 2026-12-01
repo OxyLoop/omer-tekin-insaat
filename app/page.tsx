@@ -7,18 +7,20 @@ import FeaturedProjects from "@/components/sections/FeaturedProjects";
 import QualityStatement from "@/components/sections/QualityStatement";
 import CTASection from "@/components/sections/CTASection";
 import ContactPreview from "@/components/sections/ContactPreview";
-import { getFeaturedProjects, getHomePage, getServices, getSiteSettings } from "@/lib/sanity/content";
+import GalleryPreview from "@/components/sections/GalleryPreview";
+import { getFeaturedProjects, getGallery, getHomePage, getServices, getSiteSettings } from "@/lib/sanity/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
 export default async function Home() {
-  const [homePage, services, featuredProjects, settings] = await Promise.all([
+  const [homePage, services, featuredProjects, settings, gallery] = await Promise.all([
     getHomePage(),
     getServices(),
     getFeaturedProjects(4),
     getSiteSettings(),
+    getGallery(),
   ]);
 
   return (
@@ -28,6 +30,7 @@ export default async function Home() {
       {homePage.stats.show && <Stats stats={homePage.stats.items} />}
       <ServicesPreview services={services} />
       <FeaturedProjects projects={featuredProjects} />
+      <GalleryPreview photos={gallery.featured} />
       <QualityStatement content={homePage.quality} />
       <CTASection content={homePage.cta} />
       <ContactPreview contact={settings.contact} />

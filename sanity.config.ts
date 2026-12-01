@@ -42,7 +42,9 @@ const basePath = resolveStudioBasePath();
 
 export default defineConfig({
   name: "omer-tekin-admin",
-  title: "Ömer Tekin Yönetim Paneli",
+  // Production dışı bir dataset'e bağlıyken panel başlığı bunu açıkça
+  // gösterir; production'da başlık değişmez.
+  title: dataset === "production" ? "Ömer Tekin Yönetim Paneli" : `Ömer Tekin Yönetim Paneli — TEST (${dataset})`,
   projectId,
   dataset,
   basePath,

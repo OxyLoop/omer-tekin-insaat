@@ -219,7 +219,56 @@ Sağ üst köşedeki profil simgenize (veya adınıza) tıklayın ve **Sign out*
 
 ---
 
-## 13. Değiştiremeyeceğiniz Şeyler (ve Neden)
+## 13. Bizden Kareler (Kurumsal Fotoğraf Galerisi)
+
+Ofis, ekip, toplantı ve saha fotoğraflarınızı proje galerilerinden bağımsız
+olarak yayınlayabileceğiniz bölümdür. Sol menüde **Bizden Kareler**'e
+tıklayın; üç alt bölüm göreceksiniz:
+
+- **Fotoğraflar** — tüm fotoğraflar. Satırları **sürükleyip bırakarak**
+  sıralayabilirsiniz; sitede de bu sırayla görünürler. Her satırın altında
+  kategorisi, görünürlüğü (👁 Görünür / 🚫 Gizli) ve ana sayfada olup
+  olmadığı (⭐) yazar.
+- **Toplu Fotoğraf Yükle** — birden fazla fotoğrafı tek seferde yükleyin:
+  1. İsterseniz tüm fotoğraflar için ortak bir **kategori** seçin ve
+     "Sitede görünür olsun" / "Ana sayfada öne çıkar" kutularını ayarlayın.
+  2. Fotoğrafları kutunun içine **sürükleyip bırakın** veya kutuya tıklayıp
+     seçin (JPG, PNG, WebP — dosya başına en fazla 25 MB).
+  3. Her dosyanın ilerlemesini listeden izleyin. Tüm fotoğraflar
+     yüklendikten sonra kayıtlar **tek seferde** oluşturulur (bu sırada
+     dosyalar "Kayıt bekliyor" görünür). Hata
+     alan bir dosya diğerlerini etkilemez; yanındaki **Tekrar Dene** veya
+     üstteki **Başarısızları Tekrar Dene** ile yeniden deneyebilirsiniz —
+     başarılı fotoğraflar tekrar eklenmez.
+  4. Yüklenen fotoğraflar listenin sonuna eklenir. Başlık, açıklama ve
+     alternatif metin eklemek için **Fotoğraflar** listesinden açın.
+- **Kategoriler** — Ofis, Ekip, Toplantılar, Saha gibi kategorileri burada
+  oluşturun, adını değiştirin ve sürükleyerek sıralayın. Yeni kategoride
+  "Bağlantı (Slug)" alanının yanındaki **Generate** butonuna tıklayın.
+
+**Önemli bilgiler:**
+
+- Ana sayfadaki "Bizden Kareler" bölümünde **en fazla 6 fotoğraf** görünür:
+  "Ana Sayfada Öne Çıkar" açık ve "Sitede Görünür" açık olanlardan,
+  listedeki sıraya göre ilk 6 tanesi. Hiç öne çıkarılmış fotoğraf yoksa
+  bölüm ana sayfada gösterilmez.
+- Bir fotoğrafı silmeden saklamak için **Sitede Görünür** kutusunu kapatın.
+- Galeri sayfasının filtrelerinde yalnızca **en az bir görünür fotoğrafı
+  olan** kategoriler gösterilir.
+- Bir kategori hâlâ bazı fotoğraflarda kullanılıyorsa **silinemez**; panel
+  hangi fotoğrafların bu kategoriyi kullandığını gösterir (bu pencere
+  İngilizcedir: "Delete document?" ve "Delete anyway"). "Delete anyway"e
+  basılsa bile sistem silmeye izin vermez ve bir hata mesajı gösterir. Önce o
+  fotoğraflara başka bir kategori seçin (veya kategoriyi boşaltın), sonra
+  kategoriyi silin. Kategori silmek hiçbir zaman fotoğraf silmez.
+- Galeride hiç görünür fotoğraf yoksa menüdeki "Bizden Kareler" bağlantısı
+  otomatik olarak gizlenir.
+- Fotoğrafı değiştirmek için fotoğrafın üzerindeki menüden **Replace**'i
+  kullanın; silmek için belge menüsünden **Delete**'i seçin.
+
+---
+
+## 14. Değiştiremeyeceğiniz Şeyler (ve Neden)
 
 Yönetim paneli, sitenin **tasarımını** değiştirmenize izin vermez —
 renkler, yazı tipleri, sayfa yerleşimi gibi unsurlar sabittir. Bu kasıtlı

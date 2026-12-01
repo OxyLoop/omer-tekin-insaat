@@ -11,6 +11,8 @@ import homePage from "./documents/homePage";
 import aboutPage from "./documents/aboutPage";
 import service from "./documents/service";
 import project from "./documents/project";
+import galleryCategory from "./documents/galleryCategory";
+import galleryPhoto from "./documents/galleryPhoto";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
@@ -26,6 +28,8 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     aboutPage,
     service,
     project,
+    galleryPhoto,
+    galleryCategory,
   ],
 };
 

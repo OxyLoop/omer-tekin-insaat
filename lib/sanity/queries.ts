@@ -23,6 +23,7 @@ export const siteSettingsQuery = groq`*[_type == "siteSettings"][0]{
   navAboutLabel,
   navServicesLabel,
   navProjectsLabel,
+  navGalleryLabel,
   navContactLabel,
   navContactCta,
   phoneDisplay,
@@ -118,4 +119,29 @@ export const featuredProjectsQuery = groq`*[_type == "project" && active != fals
 
 export const projectBySlugQuery = groq`*[_type == "project" && active != false && slug.current == $slug][0] ${projectProjection}`;
 
-export const projectSlugsQuery = groq`*[_type == "project" && active != false]{ "slug": slug.current }`;
+// "Bizden Kareler" — tek sorguda görünür fotoğraflar + kategoriler. İstemci
+// "published" perspektifiyle çalıştığı için taslaklar zaten dışlanır;
+// gizli (visible == false) ve görseli olmayan belgeler de burada elenir.
+// Yalnızca arayüzün ihtiyaç duyduğu alanlar getirilir.
+export const galleryQuery = groq`{
+  "photos": *[_type == "galleryPhoto" && visible != false && defined(image.asset)] | order(orderRank asc){
+    "id": _id,
+    title,
+    description,
+    alt,
+    featured,
+    visible,
+    "categoryId": category._ref,
+    "url": image.asset->url,
+    "width": image.asset->metadata.dimensions.width,
+    "height": image.asset->metadata.dimensions.height,
+    "color": image.asset->metadata.palette.dominant.background
+  },
+  "categories": *[_type == "galleryCategory" && defined(slug.current)] | order(orderRank asc){
+    "id": _id,
+    title,
+    "slug": slug.current
+  }
+}`;
+
+export const projectSlugsQuery =groq`*[_type == "project" && active != false]{ "slug": slug.current }`;

@@ -1,12 +1,14 @@
 import "server-only";
 
-import type { ContactInfo, PageSeo, Project, Service, Stat, CompanyValue } from "@/types";
+import { cache } from "react";
+import type { ContactInfo, GalleryContent, PageSeo, Project, Service, Stat, CompanyValue } from "@/types";
 import { sanityClient } from "./client";
 import { isSanityConfigured } from "./env";
 import { imageUrl } from "./image";
 import {
   aboutPageQuery,
   featuredProjectsQuery,
+  galleryQuery,
   homePageQuery,
   projectBySlugQuery,
   projectSlugsQuery,
@@ -22,6 +24,8 @@ import type {
   SanitySeo,
   SanitySiteSettings,
 } from "./types";
+import { EMPTY_GALLERY, normalizeGallery, type RawGallery } from "@/lib/gallery/normalize";
+import { getGalleryFixture, isGalleryFixtureScenario, type GalleryFixtureScenario } from "@/lib/gallery/fixtures";
 import { coverObjectPositionBySlug, galleryObjectPositionBySlug } from "./object-position-overrides";
 
 import { contactInfo as fallbackContactInfo } from "@/data/contact";
@@ -82,6 +86,7 @@ export interface NavLabels {
   about: string;
   services: string;
   projects: string;
+  gallery: string;
   contact: string;
   contactCta: string;
 }
@@ -149,6 +154,7 @@ export async function getSiteSettings(): Promise<SiteSettingsContent> {
       about: settings?.navAboutLabel || "Hakkımızda",
       services: settings?.navServicesLabel || "Hizmetler",
       projects: settings?.navProjectsLabel || "Projeler",
+      gallery: settings?.navGalleryLabel || "Bizden Kareler",
       contact: settings?.navContactLabel || "İletişim",
       contactCta: settings?.navContactCta || "İletişime Geç",
     },
@@ -402,3 +408,34 @@ export async function getProjectSlugs(): Promise<string[]> {
   const slugs = await safeFetch<Array<{ slug: string }>>(projectSlugsQuery, undefined, "projectSlugs");
   return (slugs ?? []).map((item) => item.slug).filter(Boolean);
 }
+
+// ---------------------------------------------------------------------------
+// Bizden Kareler (kurumsal fotoğraf galerisi)
+// ---------------------------------------------------------------------------
+
+/**
+ * Yerel test fixture senaryosu (yalnızca geliştirme). CI/GitHub Actions
+ * ortamında, yani production build'de her zaman devre dışıdır — böylece
+ * sahte veri asla canlı siteye sızamaz. Ayrıntı: lib/gallery/fixtures.ts
+ */
+function resolveGalleryFixture(): GalleryFixtureScenario | null {
+  if (process.env.GITHUB_ACTIONS === "true" || process.env.CI) return null;
+  const scenario = process.env.GALLERY_FIXTURE?.trim();
+  return isGalleryFixtureScenario(scenario) ? scenario : null;
+}
+
+/**
+ * Galeri verisi build sırasında BİR KEZ alınır; aynı render içinde layout,
+ * ana sayfa, galeri sayfası ve sitemap aynı sonucu paylaşır (React cache).
+ * Sanity'ye ulaşılamazsa boş galeri döner → bölüm, menü bağlantısı ve
+ * sitemap girdisi birlikte gizlenir; site bozulmaz.
+ */
+export const getGallery = cache(async (): Promise<GalleryContent> => {
+  const fixture = resolveGalleryFixture();
+  if (fixture) {
+    console.warn(`[gallery] YEREL TEST VERİSİ kullanılıyor (GALLERY_FIXTURE=${fixture}). Production'da kullanılmaz.`);
+    return normalizeGallery(getGalleryFixture(fixture));
+  }
+  const raw = await safeFetch<RawGallery>(galleryQuery, undefined, "gallery");
+  return raw ? normalizeGallery(raw) : EMPTY_GALLERY;
+});

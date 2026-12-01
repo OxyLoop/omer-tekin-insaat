@@ -13,12 +13,13 @@ import type { Service } from "@/types";
 interface FooterProps {
   settings: SiteSettingsContent;
   services: Service[];
+  showGallery?: boolean;
 }
 
-export default function Footer({ settings, services }: FooterProps) {
+export default function Footer({ settings, services, showGallery = false }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
-  const navLinks = buildNavLinks(settings.nav);
+  const navLinks = buildNavLinks(settings.nav, { showGallery });
   const { contact, company, footer } = settings;
 
   // Yönetim paneli (/admin) kendi tam ekran arayüzünü kullanır; herkese açık
@@ -28,7 +29,7 @@ export default function Footer({ settings, services }: FooterProps) {
   }
 
   return (
-    <footer className="border-t border-line bg-charcoal-dark">
+    <footer className="border-t border-line bg-charcoal-dark" data-site-chrome="">
       <div className="container-site grid gap-12 py-16 md:py-20 lg:grid-cols-[1.3fr_0.9fr_0.9fr_1.1fr] lg:gap-8">
         <div>
           <Link href="/" className="flex items-center gap-3">

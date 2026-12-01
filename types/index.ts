@@ -71,3 +71,38 @@ export interface ContactInfo {
   mapsEmbedUrl: string;
   mapsDirectionsUrl: string;
 }
+
+// ---------------------------------------------------------------------------
+// "Bizden Kareler" — kurumsal fotoğraf galerisi (proje galerilerinden bağımsız)
+// ---------------------------------------------------------------------------
+
+export interface GalleryCategory {
+  id: string;
+  title: string;
+  slug: string;
+}
+
+export interface GalleryPhoto {
+  id: string;
+  /** Orijinal görsel adresi (Sanity CDN) — boyutlandırma parametreleri eklenmeden. */
+  src: string;
+  /** Orijinal piksel genişliği — en-boy oranı ve srcset sınırı için kullanılır. */
+  width: number;
+  height: number;
+  alt: string;
+  title?: string;
+  description?: string;
+  categoryId?: string;
+  featured: boolean;
+  /** Görsel yüklenene kadar gösterilecek baskın renk (layout shift ve boş alan önleme). */
+  placeholderColor?: string;
+}
+
+export interface GalleryContent {
+  /** Görünür fotoğrafların tamamı, panel sıralamasına göre. */
+  photos: GalleryPhoto[];
+  /** Ana sayfa ön izlemesi: öne çıkarılmış + görünür, en fazla 6. */
+  featured: GalleryPhoto[];
+  /** Yalnızca en az bir görünür fotoğrafı olan kategoriler, panel sıralamasına göre. */
+  categories: GalleryCategory[];
+}

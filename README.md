@@ -186,19 +186,25 @@ yeterlidir.
    ```
    SANITY_API_WRITE_TOKEN=sk...buraya_yapıştırın
    ```
-3. Script'i çalıştırın:
+3. Script'i hedef dataset'i **açıkça** belirterek önce deneme modunda
+   (dry-run, hiçbir şey yazmaz), sonra gerçekten çalıştırın:
    ```bash
-   npm run seed
+   npm run seed -- --dataset development
+   npm run seed -- --dataset development --write
    ```
+   > ⚠ Canlı site yayında ve içerik müşteri tarafından yönetiliyor. Script
+   > varsayılan dataset kullanmaz, `production` dataset'ini reddeder ve dolu
+   > bir dataset'te çalışmayı durdurur; mevcut belgelerin üzerine yazmaz
+   > (bkz. `scripts/seed-sanity.mjs` başındaki güvenlik notları).
 4. Script; şirket bilgilerini, ana sayfa/hakkımızda içeriğini, 5 hizmeti ve
    6 projeyi (görselleriyle birlikte `public/` klasöründen otomatik
    yükleyerek) Sanity'ye aktarır.
 5. İşlem bitince `/admin` panelini yenileyin — tüm içeriğin dolu geldiğini
    göreceksiniz.
 
-Script **idempotenttir** (tekrar tekrar çalıştırılabilir, veriyi
-tekrarlamaz) — ancak normalde yalnızca bir kez çalıştırmanız yeterlidir;
-sonraki tüm değişiklikleri doğrudan `/admin` panelinden yapacaksınız.
+Script yalnızca **boş** bir dataset'i ilk kez doldurmak içindir; eksik
+belgeleri `createIfNotExists` ile oluşturur ve mevcut içeriğe dokunmaz.
+Sonraki tüm değişiklikler doğrudan `/admin` panelinden yapılır.
 
 Güvenlik için `SANITY_API_WRITE_TOKEN` değerini yalnızca bu aktarım
 sırasında kullanın; isterseniz işlem bittikten sonra
